@@ -9,6 +9,9 @@ import { generateClaudeMd } from './templates/claude-md.js';
 import { generateStatusMd } from './templates/status-md.js';
 import { generateWatchdog } from './templates/watchdog.js';
 import { generateLauncherScript } from './templates/launcher-script.js';
+import { generateDiscordBot, generateDiscordBotPackageJson, generateDiscordSetupInstructions } from './features/discord-bot.js';
+import { generateAutoCommitHook } from './features/auto-commit.js';
+import { applyPersonality } from './features/personalities.js';
 
 async function scaffold(config) {
   const theme = THEMES[config.color] || THEMES.purple;
@@ -72,12 +75,28 @@ async function scaffold(config) {
   // Generate the tmux launcher
   writeFileSync(join(projectPath, 'bin', 'launch.sh'), generateLauncherScript(config));
 
+  // Generate auto-commit hook
+  if (config.features.includes('git-autocommit')) {
+    writeFileSync(join(projectPath, 'bin', 'auto-commit.sh'), generateAutoCommitHook(projectPath));
+  }
+
+  // Generate Discord bot
+  if (config.features.includes('discord')) {
+    mkdirSync(join(projectPath, 'bin', 'discord'), { recursive: true });
+    writeFileSync(join(projectPath, 'bin', 'discord', 'bot.js'), generateDiscordBot(config));
+    writeFileSync(join(projectPath, 'bin', 'discord', 'package.json'), generateDiscordBotPackageJson());
+    writeFileSync(join(projectPath, 'bin', 'discord', 'SETUP.md'), generateDiscordSetupInstructions());
+  }
+
   // Make scripts executable
   const { chmodSync } = await import('fs');
   try {
     chmodSync(join(projectPath, 'bin', 'launch.sh'), '755');
     if (config.features.includes('watchdog')) {
       chmodSync(join(projectPath, 'bin', 'watchdog.sh'), '755');
+    }
+    if (config.features.includes('git-autocommit')) {
+      chmodSync(join(projectPath, 'bin', 'auto-commit.sh'), '755');
     }
   } catch {}
 
@@ -103,10 +122,16 @@ async function scaffold(config) {
   spinner.succeed(chalk.hex(theme.primary)('Swarm scaffolded!'));
   console.log('');
   printSuccess(`Project created at ${chalk.bold(projectPath)}`, config.color);
-  printSuccess(`${Object.keys(roleFiles).length} role files generated`, config.color);
+  printSuccess(`${Object.keys(roleFiles).length} role files generated (with personalities)`, config.color);
   printSuccess(`Workflow bus ready (workflow/)`, config.color);
   if (config.features.includes('watchdog')) {
     printSuccess(`Watchdog script at bin/watchdog.sh`, config.color);
+  }
+  if (config.features.includes('discord')) {
+    printSuccess(`Discord bot at bin/discord/ (see SETUP.md)`, config.color);
+  }
+  if (config.features.includes('git-autocommit')) {
+    printSuccess(`Auto-commit hook at bin/auto-commit.sh`, config.color);
   }
   printInfo(`Launch with: ${chalk.bold(`cd ${projectPath} && ./bin/launch.sh`)}`, config.color);
   console.log('');
@@ -118,35 +143,26 @@ function generateAllRoles(config) {
   const roles = {};
   const agentList = config.agents;
 
-  if (agentList.includes('ceo') || agentList.includes('ceo-coder')) {
-    roles['CEO.md'] = generateRoleFile('ceo', config);
-  }
-  if (agentList.includes('smart-coder') || agentList.includes('smart-coder-1')) {
-    roles['SMART_CODER.md'] = generateRoleFile('smart-coder', config);
-  }
-  if (agentList.includes('smart-coder-2')) {
-    roles['SMART_CODER_2.md'] = generateRoleFile('smart-coder-2', config);
-  }
-  if (agentList.includes('stupid-coder') || agentList.includes('stupid-coder-1')) {
-    roles['STUPID_CODER.md'] = generateRoleFile('stupid-coder', config);
-  }
-  if (agentList.includes('stupid-coder-2')) {
-    roles['STUPID_CODER_2.md'] = generateRoleFile('stupid-coder-2', config);
-  }
-  if (agentList.includes('debugger')) {
-    roles['DEBUGGER.md'] = generateRoleFile('debugger', config);
-  }
-  if (agentList.includes('tester')) {
-    roles['TESTER.md'] = generateRoleFile('tester', config);
-  }
-  if (agentList.includes('devops')) {
-    roles['DEVOPS.md'] = generateRoleFile('devops', config);
-  }
-  if (agentList.includes('board-ai')) {
-    roles['BOARD_MEMBER.md'] = generateRoleFile('board-ai', config);
-  }
-  if (agentList.includes('ceo-coder')) {
-    roles['CEO_CODER.md'] = generateRoleFile('ceo-coder', config);
+  const roleMap = [
+    [['ceo', 'ceo-coder'], 'CEO.md', 'ceo'],
+    [['smart-coder', 'smart-coder-1'], 'SMART_CODER.md', 'smart-coder'],
+    [['smart-coder-2'], 'SMART_CODER_2.md', 'smart-coder-2'],
+    [['stupid-coder', 'stupid-coder-1'], 'STUPID_CODER.md', 'stupid-coder'],
+    [['stupid-coder-2'], 'STUPID_CODER_2.md', 'stupid-coder-2'],
+    [['debugger'], 'DEBUGGER.md', 'debugger'],
+    [['tester'], 'TESTER.md', 'tester'],
+    [['devops'], 'DEVOPS.md', 'devops'],
+    [['board-ai'], 'BOARD_MEMBER.md', 'board-ai'],
+    [['ceo-coder'], 'CEO_CODER.md', 'ceo-coder'],
+  ];
+
+  for (const [triggers, filename, roleKey] of roleMap) {
+    if (triggers.some((t) => agentList.includes(t))) {
+      let content = generateRoleFile(roleKey, config);
+      // Apply personality traits to role file
+      content = applyPersonality(content, roleKey);
+      roles[filename] = content;
+    }
   }
 
   return roles;

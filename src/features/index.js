@@ -1,0 +1,11 @@
+export { getProgress, renderProgressBar, renderCompactProgress } from './progress-bar.js';
+export { initCostTracker, logTokenUsage, getTotalCost, renderCostSummary, estimateFullBuildCost } from './cost-tracker.js';
+export { autoCommitTask, generateAutoCommitHook } from './auto-commit.js';
+export { buildDependencyGraph, findCriticalPath, detectBlockers, detectFileConflicts, renderDependencyGraph } from './dependency-graph.js';
+export { detectBottleneck, shouldScale, scaleAgent, renderScalingStatus } from './agent-scaling.js';
+export { acquireLock, releaseLock, checkConflicts, resolveConflict, getActiveLocks, renderLockStatus } from './conflict-resolution.js';
+export { generateDiscordBot, generateDiscordBotPackageJson, generateDiscordSetupInstructions } from './discord-bot.js';
+export { canResume, getResumeState, renderResumePrompt, prepareResume } from './swarm-resume.js';
+export { generatePostMortem } from './post-mortem.js';
+export { estimateAgentContext, getContextHealth, shouldRestart, generateRestartPrompt, renderContextStatus } from './context-monitor.js';
+export { PERSONALITIES, getPersonality, applyPersonality, getPersonalityEmoji, getPersonalityName } from './personalities.js';
