@@ -1,0 +1,26 @@
+{
+  "name": "swarm-ai",
+  "version": "1.0.0",
+  "description": "Multi-agent Claude Code orchestrator — one command, many minds",
+  "type": "module",
+  "bin": {
+    "swarm": "./bin/swarm.js"
+  },
+  "scripts": {
+    "start": "node bin/swarm.js"
+  },
+  "dependencies": {
+    "chalk": "^5.3.0",
+    "inquirer": "^9.2.12",
+    "ora": "^8.0.1",
+    "boxen": "^7.1.1",
+    "gradient-string": "^2.0.2",
+    "figlet": "^1.7.0",
+    "nanoid": "^5.0.4"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": ["claude", "ai", "multi-agent", "orchestration", "cli"],
+  "license": "MIT"
+}
