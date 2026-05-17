@@ -1,6 +1,7 @@
 import inquirer from 'inquirer';
 import chalk from 'chalk';
 import gradient from 'gradient-string';
+import boxen from 'boxen';
 import { THEMES, printSection, printInfo } from './ui.js';
 
 const COMPANY_SIZES = {

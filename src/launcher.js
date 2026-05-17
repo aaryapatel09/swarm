@@ -64,13 +64,23 @@ async function launch(projectPath, config) {
     return;
   }
 
-  // Check for claude
+  // Check for claude + verify auth
   try {
     execSync('which claude', { stdio: 'pipe' });
   } catch {
     console.log(chalk.red('  Error: claude CLI not found.'));
     console.log(chalk.dim('  Install from: https://claude.ai/code'));
     return;
+  }
+
+  const authSpinner = ora(chalk.hex(theme.accent)('Verifying Claude account...')).start();
+  try {
+    const authOutput = execSync('claude --version 2>&1', { stdio: 'pipe', timeout: 10000 }).toString().trim();
+    authSpinner.succeed(chalk.hex(theme.primary)(`Claude CLI found: ${chalk.dim(authOutput)}`));
+  } catch {
+    authSpinner.warn(chalk.yellow('Could not verify Claude version — make sure you are logged in'));
+    console.log(chalk.dim('  Run: claude /login'));
+    console.log('');
   }
 
   const launchScript = join(projectPath, 'bin', 'launch.sh');

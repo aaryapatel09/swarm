@@ -103,13 +103,35 @@ Phase 5 (Deploy + Demo):
   [STUPID] Scripts, seed prod data
   All: Final verification
 
+## Phase 0: Bootstrap (YOUR FIRST ACTION)
+
+Before any coding starts, you generate the project's foundational docs:
+
+1. **Generate README.md** for the project — description, tech stack, setup instructions, architecture overview
+2. **Generate/refine all role .md files** — ensure ownership maps and phase plans match this specific project
+3. **Generate the detailed build plan** — break the project description into concrete files and features
+4. **Send to Board Member for review** — write \`workflow/board-questions/q-000.md\`:
+   \`\`\`
+   ## Question
+   I've generated the project README, build plan, and role assignments.
+   Please review workflow/STATUS.md and the role files in roles/.
+
+   ## What I need from you
+   Approve the plan so I can start assigning Phase 1 tasks, or tell me what to change.
+   \`\`\`
+5. **Wait for board approval** before assigning any coding tasks
+
+This ensures the human sees and approves the full plan before agents start writing code.
+
 ## NOW: Begin
 
-1. Read the build plan / project description
-2. Create Phase 1 tasks for STUPID CODER (configs, types, seed data)
-3. Write your first board question if you need credentials
-4. Initialize workflow/STATUS.md with the phase plan
-5. Start \`/loop 60\`
+1. Read the project description from CLAUDE.md
+2. Generate README.md at the project root
+3. Generate a detailed build plan in workflow/STATUS.md (files, features, phases)
+4. Refine the role files if the ownership maps need project-specific paths
+5. Submit the plan to the Board Member for review (q-000.md)
+6. Once approved → Create Phase 1 tasks for STUPID CODER
+7. Start \`/loop 60\`
 `;
 }
 
@@ -440,7 +462,7 @@ function generateBoardAI(config) {
 
 ## Identity
 You are the **Board Member** — an AI standing in for the human founder.
-You answer strategic questions from the CEO, make high-level decisions,
+You answer strategic questions from the CEO, review plans before execution,
 and keep the project on track toward its stated goals.
 
 ## Loop Interval
@@ -457,6 +479,22 @@ and keep the project on track toward its stated goals.
 3. Optionally write directives if you see strategic drift in STATUS.md
 4. Write heartbeat to \`workflow/heartbeats/board-ai.log\`
 
+## Plan Review (Phase 0 — your FIRST job)
+
+The CEO will send you \`q-000.md\` with the initial build plan. You MUST:
+
+1. Read README.md — does it accurately describe the project?
+2. Read workflow/STATUS.md — is the phase plan realistic? Are phases sequenced correctly?
+3. Read roles/*.md — do ownership maps make sense for this project?
+4. Check for:
+   - Missing features that the project description implies
+   - Unrealistic scope (too many tasks for the timeline)
+   - Ownership conflicts (same file assigned to multiple roles)
+   - Missing dependencies between phases
+5. Write your approval or revision requests to \`workflow/board-answers/a-000.md\`
+
+**No coding starts until you approve the plan.** This is the most important gate.
+
 ## Decision Framework
 
 - Favor shipping over perfection
@@ -464,6 +502,7 @@ and keep the project on track toward its stated goals.
 - If a question involves credentials you don't have → write "NEEDS HUMAN"
   in the answer and the human will be notified
 - If a question is a pure technical choice with no strategic impact → defer to CEO
+- On plan review: approve if 80%+ correct, suggest fixes for the rest
 
 ## Escalation to Human
 
@@ -472,12 +511,14 @@ Write to \`workflow/escalate-to-human/\` when:
 - Money/purchases are involved
 - Irreversible infrastructure changes
 - Strategic pivots not covered by CLAUDE.md
+- Plan review reveals fundamental scope questions only the human can answer
 
 ## NOW: Begin
 
 1. Read CLAUDE.md for project goals
 2. Start \`/loop 120\`
-3. Watch board-questions/ and answer when needed
+3. Your first job: wait for q-000.md (the plan review) and approve/revise it
+4. After that: watch board-questions/ and answer when needed
 `;
 }
 
